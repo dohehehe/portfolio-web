@@ -1,0 +1,80 @@
+.wrapper {
+  border: 1px solid #e1e5e9;
+  border-radius: 8px;
+  background: #fff;
+  margin-bottom: 4px;
+  font-size: 1rem;
+  line-height: 1.7;
+  font-weight: 400;
+}
+
+.loading {
+  min-height: 320px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #666;
+}
+
+.holder {
+  min-height: 320px;
+  width: 100%;
+  padding: 20px;
+}
+
+.wrapper :global(.codex-editor__redactor) {
+  padding-bottom: 80px;
+}
+
+.wrapper :global(.ce-block__content),
+.wrapper :global(.ce-toolbar__content) {
+  max-width: none;
+}
+
+.wrapper :global(.ce-paragraph) {
+  font-weight: 400;
+  line-height: 1.7;
+}
+
+.wrapper :global(.codex-editor b),
+.wrapper :global(.codex-editor strong) {
+  font-weight: 700;
+}
+
+.wrapper :global(.codex-editor i),
+.wrapper :global(.codex-editor em) {
+  font-style: italic;
+  text-decoration: none;
+}
+
+.wrapper :global(.codex-editor a) {
+  color: rgb(43, 143, 249);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.wrapper :global(.image-tool) {
+  width: 100% !important;
+}
+
+.wrapper :global(.image-tool__image) {
+  border-radius: 2px;
+}
+
+.wrapper :global(.image-tool__caption) {
+  position: static;
+  margin-top: 8px;
+  color: #666;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.wrapper :global(.image-tool__caption i) {
+  font-style: italic;
+  text-decoration: none;
+}
+
+.wrapper :global(.ce-inline-toolbar) {
+  z-index: 10;
+}

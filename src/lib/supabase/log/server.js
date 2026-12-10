@@ -25,3 +25,21 @@ export function createLogSupabaseServerClient() {
     },
   });
 }
+
+export function createLogSupabaseServiceRoleClient() {
+  const url = process.env.LOG_SUPABASE_URL;
+  const key = process.env.LOG_SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!url || !key) {
+    throw new Error(
+      "Missing LOG_SUPABASE_URL or LOG_SUPABASE_SERVICE_ROLE_KEY environment variables."
+    );
+  }
+
+  return createClient(url, key, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+    },
+  });
+}

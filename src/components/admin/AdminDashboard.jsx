@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { useRouter } from "next/navigation";
 import AdminDataTables from "@/components/admin/AdminDataTables";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -34,7 +35,9 @@ export default function AdminDashboard({ user }) {
         포트폴리오 콘텐츠를 관리할 수 있는 관리자 페이지입니다.
       </p>
 
-      <AdminDataTables />
+      <Suspense fallback={<p className={styles.content}>Loading...</p>}>
+        <AdminDataTables />
+      </Suspense>
     </div>
   );
 }
