@@ -1,13 +1,22 @@
+import EditorViewer from "@/components/editor/EditorViewer";
+import styles from "@/components/log/editor/LogEditor.module.css";
 import { getLogs } from "@/lib/data/log";
 
 export default async function LogPage() {
   const logs = await getLogs();
 
   return (
-    <div>
+    <div className={styles.list}>
       {logs.map((log) => (
-        <article key={log.id}>
-          <time dateTime={log.date ?? undefined}>{log.date}</time>
+        <article key={log.id} className={styles.article}>
+          <time className={styles.date} dateTime={log.date ?? undefined}>
+            {log.date}
+          </time>
+          <EditorViewer
+            data={log.contents}
+            styles={styles}
+            rootClassName={styles.editorContent}
+          />
         </article>
       ))}
     </div>
