@@ -19,6 +19,7 @@ export const DATA_CACHE_TAG = {
   link_cv_item: "data:link_cv_item",
   navigation: "data:navigation",
   gallery: "data:gallery",
+  log: "data:log",
 };
 
 /**
