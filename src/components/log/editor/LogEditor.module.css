@@ -117,7 +117,7 @@
 }
 
 .date {
-  color: white;
+  color: rgb(142, 142, 142);
   font-family: var(--font-number-typewriter), monospace;
   mix-blend-mode: difference;
   font-size: 1.3rem;
