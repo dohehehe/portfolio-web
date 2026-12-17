@@ -15,7 +15,7 @@
 }
 
 .filterBack {
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(10px);
   position: absolute;
   inset: 0;
   background-color: rgba(177, 177, 177, 0.298);
