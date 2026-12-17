@@ -120,10 +120,10 @@
     /* max-height: unset; */
     padding-bottom: 50vh;
     margin-left: -4px;
-    padding-top: 50px;
+    padding-top: 55px;
     width: calc(100vw + 10px);
-    padding-left: 12px;
-    padding-right: 20px;
+    padding-left: 13px;
+    padding-right: 21px;
     background-color: white;
     mix-blend-mode: difference;
     pointer-events: none;
