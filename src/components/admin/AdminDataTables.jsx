@@ -1,18 +1,26 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
-import {
-  useDeleteResource,
-  useResourceList,
-} from "@/hooks/useResource";
+import { getEditorParagraphPlainText } from "@/lib/editorjs/getEditorParagraphPlainText";
+import { useDeleteLog, useLogs } from "@/hooks/log";
+import { useDeleteResource, useResourceList } from "@/hooks/useResource";
 import ActiveToggle, { TABLES_WITH_IS_ACTIVE } from "./ActiveToggle";
 import { getAdminColumnClass } from "./adminTableColumns";
 import CvGroupedTable from "./CvGroupedTable";
 import ProjectWorkGroupedTable from "./ProjectWorkGroupedTable";
 import styles from "./AdminDataTables.module.css";
 
-const ADMIN_TABLES = ["cv", "event", "live", "project-work", "text", "info"];
+const ADMIN_TABLES = [
+  "cv",
+  "event",
+  "live",
+  "project-work",
+  "text",
+  "info",
+  "log",
+];
 
 const ADMIN_TABLE_CONFIG = {
   cv: {
@@ -52,6 +60,13 @@ const ADMIN_TABLE_CONFIG = {
     createHref: "/admin/info/create",
     editHref: (id) => `/admin/info/edit/${id}`,
     listColumns: ["email", "bio_ko"],
+  },
+  log: {
+    label: "Log",
+    tabLabel: "log",
+    createHref: "/admin/log/create",
+    editHref: (id) => `/admin/log/edit/${id}`,
+    listColumns: ["date", "excerpt"],
   },
 };
 
@@ -115,9 +130,7 @@ function ResourceTable({
               </th>
             ))}
             <th className={styles.colActions}>작업</th>
-            {hasActiveToggle && (
-              <th className={styles.colActive}>active</th>
-            )}
+            {hasActiveToggle && <th className={styles.colActive}>active</th>}
           </tr>
         </thead>
         <tbody>
@@ -165,8 +178,17 @@ function ResourceTable({
   );
 }
 
+function getInitialAdminTable(searchParams) {
+  const tab = searchParams.get("tab");
+
+  return ADMIN_TABLES.includes(tab) ? tab : ADMIN_TABLES[0];
+}
+
 export default function AdminDataTables() {
-  const [activeTable, setActiveTable] = useState(ADMIN_TABLES[0]);
+  const searchParams = useSearchParams();
+  const [activeTable, setActiveTable] = useState(() =>
+    getInitialAdminTable(searchParams)
+  );
   const [deletingId, setDeletingId] = useState(null);
 
   const isProjectWork = activeTable === "project-work";
@@ -175,9 +197,16 @@ export default function AdminDataTables() {
   const eventQuery = useResourceList("event", {
     enabled: activeTable === "event",
   });
-  const liveQuery = useResourceList("live", { enabled: activeTable === "live" });
-  const textQuery = useResourceList("text", { enabled: activeTable === "text" });
-  const infoQuery = useResourceList("info", { enabled: activeTable === "info" });
+  const liveQuery = useResourceList("live", {
+    enabled: activeTable === "live",
+  });
+  const textQuery = useResourceList("text", {
+    enabled: activeTable === "text",
+  });
+  const infoQuery = useResourceList("info", {
+    enabled: activeTable === "info",
+  });
+  const logQuery = useLogs({ enabled: activeTable === "log" });
   const {
     data: projects = [],
     loading: projectsLoading,
@@ -192,16 +221,16 @@ export default function AdminDataTables() {
   } = useResourceList("work", { enabled: isProjectWork });
   const { data: cvTypes = [], loading: cvTypesLoading } = useResourceList(
     "cv_type",
-    { enabled: activeTable === "cv" },
+    { enabled: activeTable === "cv" }
   );
   const { data: textTypes = [], loading: textTypesLoading } = useResourceList(
     "text_type",
-    { enabled: activeTable === "text" },
+    { enabled: activeTable === "text" }
   );
 
   const textTypesById = useMemo(
     () => new Map(textTypes.map((row) => [row.id, row])),
-    [textTypes],
+    [textTypes]
   );
 
   const tableQueries = {
@@ -210,6 +239,7 @@ export default function AdminDataTables() {
     live: liveQuery,
     text: textQuery,
     info: infoQuery,
+    log: logQuery,
   };
 
   const { data, loading, error, refetch } = tableQueries[activeTable] ?? {
@@ -233,6 +263,7 @@ export default function AdminDataTables() {
   const deleteProject = useDeleteResource("project");
   const deleteText = useDeleteResource("text");
   const deleteWork = useDeleteResource("work");
+  const deleteLog = useDeleteLog();
 
   const deleteHandlers = useMemo(
     () => ({
@@ -241,6 +272,7 @@ export default function AdminDataTables() {
       info: deleteInfo.remove,
       live: deleteLive.remove,
       text: deleteText.remove,
+      log: deleteLog.remove,
     }),
     [
       deleteCv.remove,
@@ -248,7 +280,8 @@ export default function AdminDataTables() {
       deleteInfo.remove,
       deleteLive.remove,
       deleteText.remove,
-    ],
+      deleteLog.remove,
+    ]
   );
 
   const config = ADMIN_TABLE_CONFIG[activeTable];
@@ -385,19 +418,23 @@ export default function AdminDataTables() {
         />
       )}
 
-      {!isLoading &&
-        !tableError &&
-        activeTable !== "cv" &&
-        !isProjectWork && (
-          <ResourceTable
-            table={activeTable}
-            items={data}
-            deletingId={deletingId}
-            onDelete={handleDelete}
-            onActiveUpdated={() => refetch({ force: true })}
-            lookupMaps={{ textTypesById }}
-          />
-        )}
+      {!isLoading && !tableError && activeTable !== "cv" && !isProjectWork && (
+        <ResourceTable
+          table={activeTable}
+          items={
+            activeTable === "log"
+              ? data.map((item) => ({
+                  ...item,
+                  excerpt: getEditorParagraphPlainText(item.contents),
+                }))
+              : data
+          }
+          deletingId={deletingId}
+          onDelete={handleDelete}
+          onActiveUpdated={() => refetch({ force: true })}
+          lookupMaps={{ textTypesById }}
+        />
+      )}
     </section>
   );
 }

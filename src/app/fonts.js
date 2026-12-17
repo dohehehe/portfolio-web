@@ -1,9 +1,11 @@
-import {
-  Archivo_Narrow,
-  Barlow,
-  Gothic_A1,
-  Kapakana,
-} from "next/font/google";
+import localFont from "next/font/local";
+import { Archivo_Narrow, Barlow, Gothic_A1, Kapakana } from "next/font/google";
+
+export const numberTypewriter = localFont({
+  src: "../components/fonts/number_typewriter.ttf",
+  variable: "--font-number-typewriter",
+  display: "swap",
+});
 
 export const archivoNarrow = Archivo_Narrow({
   subsets: ["latin"],
@@ -17,7 +19,6 @@ export const gothicA1 = Gothic_A1({
   variable: "--font-gothic-a1",
   display: "swap",
 });
-
 
 export const barlow = Barlow({
   subsets: ["latin"],

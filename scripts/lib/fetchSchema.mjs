@@ -1,7 +1,5 @@
 function parseForeignKey(description = "") {
-  const match = description.match(
-    /Foreign Key to `([^`]+)\.([^`]+)`/,
-  );
+  const match = description.match(/Foreign Key to `([^`]+)\.([^`]+)`/);
 
   if (!match) {
     return null;
@@ -15,8 +13,8 @@ function parseForeignKey(description = "") {
 
 function normalizeColumn(name, property, requiredColumns) {
   const openApiType = Array.isArray(property.type)
-    ? property.type.filter((value) => value !== "null")[0] ?? "unknown"
-    : property.type ?? "unknown";
+    ? (property.type.filter((value) => value !== "null")[0] ?? "unknown")
+    : (property.type ?? "unknown");
 
   return {
     name,
@@ -35,7 +33,7 @@ function normalizeTable(name, definition) {
   const requiredColumns = new Set(definition.required ?? []);
   const columns = Object.entries(definition.properties ?? {}).map(
     ([columnName, property]) =>
-      normalizeColumn(columnName, property, requiredColumns),
+      normalizeColumn(columnName, property, requiredColumns)
   );
 
   return {
@@ -57,7 +55,7 @@ export async function fetchDatabaseSchema({ url, serviceRoleKey }) {
     const body = await response.text();
 
     throw new Error(
-      `Failed to fetch Supabase schema (${response.status}): ${body}`,
+      `Failed to fetch Supabase schema (${response.status}): ${body}`
     );
   }
 
@@ -73,10 +71,13 @@ export async function fetchDatabaseSchema({ url, serviceRoleKey }) {
   };
 }
 
-export function buildSchemaModuleSource(schema) {
+export function buildSchemaModuleSource(
+  schema,
+  { syncCommand = "npm run db:sync" } = {}
+) {
   return `/**
  * AUTO-GENERATED FILE — DO NOT EDIT MANUALLY
- * Run \`npm run db:sync\` after changing Supabase tables.
+ * Run \`${syncCommand}\` after changing Supabase tables.
  *
  * Synced at: ${schema.syncedAt}
  * Source: ${schema.supabaseUrl}
@@ -84,6 +85,10 @@ export function buildSchemaModuleSource(schema) {
 
 export const databaseSchema = ${JSON.stringify(schema, null, 2)};
 
-export const tableNames = ${JSON.stringify(schema.tables.map((table) => table.name), null, 2)};
+export const tableNames = ${JSON.stringify(
+    schema.tables.map((table) => table.name),
+    null,
+    2
+  )};
 `;
 }

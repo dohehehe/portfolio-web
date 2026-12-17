@@ -11,7 +11,8 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "db:sync": "node scripts/sync-db-schema.mjs"
+    "db:sync": "node scripts/sync-db-schema.mjs",
+    "db:sync:log": "node scripts/sync-log-db-schema.mjs"
   },
   "dependencies": {
     "@editorjs/editorjs": "^2.31.6",

@@ -51,6 +51,11 @@ function isInfoRoute(pathname) {
   return path === "/info";
 }
 
+function isLogRoute(pathname) {
+  const path = stripLocaleFromPathname(pathname);
+  return path === "/log" || path.startsWith("/log/");
+}
+
 export default function Navigation({
   initialProjects = [],
   initialWorks = [],
@@ -67,20 +72,21 @@ export default function Navigation({
   const textActive = isTextRoute(pathname);
   const infoActive = isInfoRoute(pathname);
   const homeActive = stripLocaleFromPathname(pathname) === "/";
+  const logRoute = isLogRoute(pathname);
   const detailRoute = isDetailRoute(pathname);
   const { isHidden, show } = useNavigationScrollHide(detailRoute);
 
   return (
-    <header className={`${styles.header} ${homeActive ? styles.headerHome : ""}`.trim()}>
+    <header
+      className={`${styles.header} ${logRoute ? styles.logNavigation : ""} ${homeActive ? styles.headerHome : ""}`.trim()}
+    >
       <nav
         className={`${styles.navigation} ${detailRoute && isHidden ? styles.navigationHidden : ""}`.trim()}
         onTouchStart={detailRoute ? show : undefined}
       >
-
         <div
           className={`${styles.navigationSection} ${workListActive ? styles.workListVisible : ""} ${styles.workNavigation}`}
         >
-
           <Link
             className={`${styles.navigationLink} ${workActive ? styles.navigationLinkActive : ""}`.trim()}
             href={localizedPath("/work", locale)}
@@ -104,10 +110,7 @@ export default function Navigation({
           >
             <InstallationNavLabel />
           </Link>
-          <EventList
-            className={styles.eventList}
-            events={initialEvents}
-          />
+          <EventList className={styles.eventList} events={initialEvents} />
         </div>
         <div
           className={`${styles.navigationSection} ${textListActive ? styles.textListVisible : ""}`}
@@ -118,10 +121,7 @@ export default function Navigation({
           >
             text
           </Link>
-          <TextList
-            className={styles.textList}
-            texts={initialTexts}
-          />
+          <TextList className={styles.textList} texts={initialTexts} />
         </div>
         {/* <a className={styles.navigationLink} href={"https://log.doheekwak.com"} target="_blank">
           log
