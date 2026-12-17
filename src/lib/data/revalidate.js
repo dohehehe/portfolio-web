@@ -70,14 +70,14 @@ function revalidateRelatedDetailPaths(table, record) {
 
 export function revalidateDataCache(table, { id, record } = {}) {
   const tag = DATA_CACHE_TAG[table] ?? `data:${table}`;
-  revalidateTag(tag);
+  revalidateTag(tag, { expire: 0 });
 
   if (NAV_DATA_TABLES.has(table)) {
-    revalidateTag(DATA_CACHE_TAG.navigation);
+    revalidateTag(DATA_CACHE_TAG.navigation, { expire: 0 });
   }
 
   for (const relatedTag of RELATED_TAGS[table] ?? []) {
-    revalidateTag(relatedTag);
+    revalidateTag(relatedTag, { expire: 0 });
   }
 
   revalidateDetailPath(table, id ?? record?.id);
