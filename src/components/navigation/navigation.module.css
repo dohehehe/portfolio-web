@@ -21,20 +21,24 @@
   width: 350px;
 }
 
+.logNavigation {
+  display: none;
+}
+
 .navigationSection,
-.navigation>.navigationLink {
+.navigation > .navigationLink {
   opacity: 1;
   transition: opacity 0.3s ease-in-out;
 }
 
 .navigationHidden .navigationSection,
-.navigationHidden>.navigationLink {
+.navigationHidden > .navigationLink {
   opacity: 0;
   pointer-events: none;
 }
 
 .navigationHidden:hover .navigationSection,
-.navigationHidden:hover>.navigationLink {
+.navigationHidden:hover > .navigationLink {
   opacity: 1;
   pointer-events: auto;
 }
@@ -106,7 +110,9 @@
 }
 
 .cyclingLabel {
-  transition: filter 2s ease-in-out, opacity 2s ease-in-out;
+  transition:
+    filter 2s ease-in-out,
+    opacity 2s ease-in-out;
   filter: blur(0);
   opacity: 1;
 }
@@ -144,7 +150,7 @@
   }
 
   .navigationLink {
-    animation: opacity 4s ease-in-out;
+    animation: opacity 10s ease-in-out;
   }
 
   @keyframes opacity {
@@ -169,5 +175,4 @@
     background: transparent;
     mix-blend-mode: overlay; */
   }
-
 }

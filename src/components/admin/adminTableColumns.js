@@ -11,6 +11,7 @@ const COLUMN_WIDTH_CLASS = {
   writer_ko: "colWriter",
   email: "colEmail",
   bio_ko: "colBio",
+  excerpt: "colBio",
 };
 
 export function getAdminColumnClass(column) {

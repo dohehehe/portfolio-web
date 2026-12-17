@@ -35,6 +35,7 @@ const TABLE_LIST_PATHS = {
   gallery: ["/"],
   cv: ["/info"],
   cv_type: ["/info"],
+  log: ["/log"],
 };
 
 function revalidatePathForAllLocales(pathname) {

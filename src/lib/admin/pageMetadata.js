@@ -95,3 +95,17 @@ export function getLiveEditMetadata() {
     robots: { index: false, follow: false },
   };
 }
+
+export function getLogCreateMetadata() {
+  return {
+    title: "Create Log | Admin",
+    robots: { index: false, follow: false },
+  };
+}
+
+export function getLogEditMetadata() {
+  return {
+    title: "Edit Log | Admin",
+    robots: { index: false, follow: false },
+  };
+}
