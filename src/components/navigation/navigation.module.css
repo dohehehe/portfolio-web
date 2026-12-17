@@ -150,7 +150,7 @@
   }
 
   .navigationLink {
-    animation: opacity 4s ease-in-out;
+    animation: opacity 10s ease-in-out;
   }
 
   @keyframes opacity {

@@ -32,8 +32,7 @@
     font-weight: 500;
     right: 13px;
     top: 4px;
-    animation: opacity 4s ease-in-out;
-
+    animation: opacity 10s ease-in-out;
   }
 
   @keyframes opacity {

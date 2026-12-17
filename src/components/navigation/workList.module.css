@@ -135,11 +135,10 @@
     width: calc(100vw - 5px);
     margin-left: -10px;
     padding-left: 10px;
-
   }
 
   .listHome .item {
-    animation: turn 20s ease-in-out infinite alternate;
+    animation: turn 30s ease-in-out infinite alternate;
     pointer-events: auto;
   }
 
@@ -158,7 +157,7 @@
       filter: blur(0px);
     }
 
-    10% {
+    20% {
       filter: blur(0.5px);
     }
 
@@ -175,16 +174,18 @@
 
   @keyframes shadow {
     50% {
-      box-shadow: inset 0 0 0px 0px var(--list-home-shadow, rgba(21, 208, 255, 0.74));
+      box-shadow: inset 0 0 0px 0px
+        var(--list-home-shadow, rgba(21, 208, 255, 0.74));
     }
 
     10% {
-      box-shadow: inset 0 0 10px 1px var(--list-home-shadow, rgba(21, 208, 255, 0.74));
+      box-shadow: inset 0 0 10px 1px
+        var(--list-home-shadow, rgba(21, 208, 255, 0.74));
     }
 
     0% {
-      box-shadow: inset 0 0 10px 1px var(--list-home-shadow, rgba(21, 208, 255, 0.74));
+      box-shadow: inset 0 0 10px 1px
+        var(--list-home-shadow, rgba(21, 208, 255, 0.74));
     }
   }
-
 }
