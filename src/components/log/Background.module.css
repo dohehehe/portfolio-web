@@ -4,7 +4,7 @@
   /* height: 100dvh; */
   overflow: hidden;
   z-index: -4;
-  background-color: pink;
+  /* background-color: pink; */
 }
 
 .videoBack video {
@@ -15,15 +15,15 @@
 }
 
 .filterBack {
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(8px);
   position: absolute;
   inset: 0;
-  background-color: rgba(177, 177, 177, 0.298);
+  background-color: rgba(213, 213, 213, 0.262);
   /* z-index: -2; */
 }
 
 @media (max-width: 680px) {
   .filterBack {
-    backdrop-filter: blur(4px);
+    backdrop-filter: blur(5px);
   }
 }

@@ -6,7 +6,8 @@ import Link from "next/link";
 const ASCII_ART_RUN = "...ᘛ⁐̤ᕐᐷ";
 const ASCII_ART_RUN_HREF = "https://www.doheekwak.com/work";
 
-export default async function LogPage() {
+export default async function LogPage({ params }) {
+  const { locale } = await params;
   const logs = await getLogs();
 
   return (
