@@ -2,10 +2,6 @@ import "server-only";
 
 import { createClient } from "@supabase/supabase-js";
 
-function logSupabaseFetch(input, init) {
-  return fetch(input, { ...init, cache: "no-store" });
-}
-
 function getLogSupabaseUrl() {
   return process.env.LOG_SUPABASE_URL ?? process.env.NEXT_PUBLIC_LOG_SUPABASE_URL;
 }
@@ -33,9 +29,6 @@ export function createLogSupabaseServerClient() {
       autoRefreshToken: false,
       persistSession: false,
     },
-    global: {
-      fetch: logSupabaseFetch,
-    },
   });
 }
 
@@ -53,9 +46,6 @@ export function createLogSupabaseServiceRoleClient() {
     auth: {
       autoRefreshToken: false,
       persistSession: false,
-    },
-    global: {
-      fetch: logSupabaseFetch,
     },
   });
 }

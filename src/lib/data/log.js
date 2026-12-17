@@ -1,8 +1,10 @@
 import "server-only";
 
-import { connection } from "next/server";
 import { createCachedQuery, DATA_CACHE_TAG } from "@/lib/data/cache";
-import { createLogSupabaseServerClient } from "@/lib/supabase/log/server";
+import {
+  createLogSupabaseServerClient,
+  createLogSupabaseServiceRoleClient,
+} from "@/lib/supabase/log/server";
 
 const LOG_COLUMNS = "id, created_at, date, contents";
 
@@ -15,78 +17,103 @@ function mapLogRecord(record) {
   };
 }
 
-function rejectLogQuery(error, label) {
-  if (!error) {
-    return;
+function logQueryError(error, label) {
+  const raw =
+    process.env.LOG_SUPABASE_URL ?? process.env.NEXT_PUBLIC_LOG_SUPABASE_URL;
+  let host = "unset";
+
+  try {
+    host = new URL(raw).host;
+  } catch {
+    host = "unset";
   }
 
-  const host = (() => {
-    const raw =
-      process.env.LOG_SUPABASE_URL ?? process.env.NEXT_PUBLIC_LOG_SUPABASE_URL;
-
-    try {
-      return new URL(raw).host;
-    } catch {
-      return "unset";
-    }
-  })();
-
   console.error(`Failed to ${label} (${host}):`, error.message);
-  throw new Error(`Failed to ${label}: ${error.message}`);
+}
+
+async function selectLogs(supabase, filters) {
+  let query = supabase
+    .from("log")
+    .select(LOG_COLUMNS)
+    .order("date", { ascending: false, nullsFirst: false })
+    .order("created_at", { ascending: false });
+
+  if (filters?.id) {
+    query = supabase
+      .from("log")
+      .select(LOG_COLUMNS)
+      .eq("id", filters.id)
+      .maybeSingle();
+  }
+
+  return query;
+}
+
+async function readWithFallback(filters, label) {
+  const supabase = createLogSupabaseServerClient();
+  const first = await selectLogs(supabase, filters);
+
+  if (!first.error) {
+    return first.data;
+  }
+
+  logQueryError(first.error, label);
+
+  if (!process.env.LOG_SUPABASE_SERVICE_ROLE_KEY) {
+    throw new Error(first.error.message);
+  }
+
+  const admin = createLogSupabaseServiceRoleClient();
+  const second = await selectLogs(admin, filters);
+
+  if (second.error) {
+    logQueryError(second.error, `${label} with service role`);
+    throw new Error(second.error.message);
+  }
+
+  return second.data;
 }
 
 const fetchLogRecords = createCachedQuery(
   async () => {
-    const supabase = createLogSupabaseServerClient();
-    const { data, error } = await supabase
-      .from("log")
-      .select(LOG_COLUMNS)
-      .order("date", { ascending: false, nullsFirst: false })
-      .order("created_at", { ascending: false });
-
-    rejectLogQuery(error, "fetch logs");
-
+    const data = await readWithFallback(null, "fetch logs");
     return data ?? [];
   },
   {
-    key: ["log-list-v2"],
+    key: ["log-list-v3"],
     tags: [DATA_CACHE_TAG.log],
   }
 );
 
 const fetchLogRecordById = createCachedQuery(
-  async (id) => {
-    const supabase = createLogSupabaseServerClient();
-    const { data, error } = await supabase
-      .from("log")
-      .select(LOG_COLUMNS)
-      .eq("id", id)
-      .maybeSingle();
-
-    rejectLogQuery(error, "fetch log");
-
-    return data;
-  },
+  async (id) => readWithFallback({ id }, "fetch log"),
   {
-    key: ["log-by-id-v2"],
+    key: ["log-by-id-v3"],
     tags: [DATA_CACHE_TAG.log],
   }
 );
 
 export async function getLogs() {
-  await connection();
-  const records = await fetchLogRecords();
-
-  return records.map(mapLogRecord);
+  try {
+    const records = await fetchLogRecords();
+    return records.map(mapLogRecord);
+  } catch (error) {
+    console.error("Failed to fetch logs:", error);
+    return [];
+  }
 }
 
 export async function getLog(id) {
-  await connection();
-  const record = await fetchLogRecordById(id);
+  try {
+    const record = await fetchLogRecordById(id);
 
-  if (!record) {
+    if (!record) {
+      return null;
+    }
+
+    return mapLogRecord(record);
+  } catch (error) {
+    console.error("Failed to fetch log:", error);
     return null;
   }
-
-  return mapLogRecord(record);
 }
