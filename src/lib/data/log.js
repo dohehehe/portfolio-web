@@ -1,5 +1,6 @@
 import "server-only";
 
+import { connection } from "next/server";
 import { createCachedQuery, DATA_CACHE_TAG } from "@/lib/data/cache";
 import { createLogSupabaseServerClient } from "@/lib/supabase/log/server";
 
@@ -14,6 +15,26 @@ function mapLogRecord(record) {
   };
 }
 
+function rejectLogQuery(error, label) {
+  if (!error) {
+    return;
+  }
+
+  const host = (() => {
+    const raw =
+      process.env.LOG_SUPABASE_URL ?? process.env.NEXT_PUBLIC_LOG_SUPABASE_URL;
+
+    try {
+      return new URL(raw).host;
+    } catch {
+      return "unset";
+    }
+  })();
+
+  console.error(`Failed to ${label} (${host}):`, error.message);
+  throw new Error(`Failed to ${label}: ${error.message}`);
+}
+
 const fetchLogRecords = createCachedQuery(
   async () => {
     const supabase = createLogSupabaseServerClient();
@@ -23,14 +44,12 @@ const fetchLogRecords = createCachedQuery(
       .order("date", { ascending: false, nullsFirst: false })
       .order("created_at", { ascending: false });
 
-    if (error) {
-      return [];
-    }
+    rejectLogQuery(error, "fetch logs");
 
     return data ?? [];
   },
   {
-    key: ["log-list"],
+    key: ["log-list-v2"],
     tags: [DATA_CACHE_TAG.log],
   }
 );
@@ -44,25 +63,25 @@ const fetchLogRecordById = createCachedQuery(
       .eq("id", id)
       .maybeSingle();
 
-    if (error) {
-      return null;
-    }
+    rejectLogQuery(error, "fetch log");
 
     return data;
   },
   {
-    key: ["log-by-id"],
+    key: ["log-by-id-v2"],
     tags: [DATA_CACHE_TAG.log],
   }
 );
 
 export async function getLogs() {
+  await connection();
   const records = await fetchLogRecords();
 
   return records.map(mapLogRecord);
 }
 
 export async function getLog(id) {
+  await connection();
   const record = await fetchLogRecordById(id);
 
   if (!record) {
